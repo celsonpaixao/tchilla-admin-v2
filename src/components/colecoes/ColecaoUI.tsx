@@ -17,3 +17,14 @@ export function EstadoColecaoEtiqueta({ estado }: { estado: EstadoColecao }) {
 }
 
 export const NOMES_TIPO: Record<string, string> = { servico: "Serviço", espaco: "Espaço", combo: "Combo" };
+
+/** Rótulo sempre por cima do campo. */
+export function CampoForm({ rotulo, ajuda, children }: { rotulo: string; ajuda?: string; children: React.ReactNode }) {
+  return (
+    <label className="flex flex-col gap-1 text-xs font-medium" style={{ color: "var(--text-2)" }}>
+      <span>{rotulo}</span>
+      {children}
+      {ajuda && <span className="font-normal" style={{ color: "var(--text-3)" }}>{ajuda}</span>}
+    </label>
+  );
+}

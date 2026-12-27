@@ -75,7 +75,7 @@ export function CupomSelectDialog({ open, onOpenChange, cupons, onSelectItem }: 
                         {cupom.nome}
                       </p>
                       <p className="text-xs" style={{ color: "var(--text-3)" }}>
-                        {cupom.porcentagemDesconto}% de desconto • {format(parseISO(cupom.validoAte), "dd/MM/yyyy", { locale: ptBR })}
+                        {cupom.porcentagemDesconto}% de desconto • {cupom.validoAte ? format(parseISO(cupom.validoAte), "dd/MM/yyyy", { locale: ptBR }) : "Sem validade"}
                       </p>
                     </div>
                   </div>
