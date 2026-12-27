@@ -550,7 +550,7 @@ export function CampanhasPage({ clientes, agencias, cupons }: CampanhasPageProps
                     <div>
                       <p className="text-sm font-semibold" style={{ color: "var(--text)" }}>{cupomSelection.nome}</p>
                       <p className="text-xs" style={{ color: "var(--text-3)" }}>
-                        {cupomSelection.porcentagemDesconto}% de desconto • Válido até {cupomSelection.validoAte.slice(0, 10)}
+                        {cupomSelection.porcentagemDesconto}% de desconto • {cupomSelection.validoAte ? `Válido até ${cupomSelection.validoAte.slice(0, 10)}` : "Sem validade"}
                       </p>
                     </div>
                     <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase" style={{ background: cupomSelection.ativo ? "var(--green-50)" : "var(--gray-100)", color: cupomSelection.ativo ? "var(--green-700)" : "var(--text-3)" }}>
