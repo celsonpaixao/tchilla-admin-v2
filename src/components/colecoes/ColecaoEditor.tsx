@@ -16,7 +16,9 @@ import { GlobalImageUrlUpload } from "@/components/global/GlobalImageUrlUpload";
 import { Cartao, Etiqueta, Migalhas } from "@/components/admin/AdminUI";
 import { Miniatura } from "@/components/publicacoes/PostUI";
 import { ROUTES } from "@/constants/routes";
-import { EstadoColecaoEtiqueta, NOMES_TIPO, linkColecao } from "./ColecaoUI";
+import type { CupomData } from "@/types/cupom.types";
+import { CampoForm, EstadoColecaoEtiqueta, NOMES_TIPO, linkColecao } from "./ColecaoUI";
+import { CodigosReferencia } from "./CodigosReferencia";
 
 /* Igual ao SlugDe do back-end: "Casamento E&C" → "casamento-e-c". */
 const slugDe = (texto: string) =>
@@ -32,17 +34,6 @@ const AREA: React.CSSProperties = {
   outline: "none",
   minHeight: 96,
 };
-
-/** Rótulo sempre por cima do campo. */
-function CampoForm({ rotulo, ajuda, children }: { rotulo: string; ajuda?: string; children: React.ReactNode }) {
-  return (
-    <label className="flex flex-col gap-1 text-xs font-medium" style={{ color: "var(--text-2)" }}>
-      <span>{rotulo}</span>
-      {children}
-      {ajuda && <span className="font-normal" style={{ color: "var(--text-3)" }}>{ajuda}</span>}
-    </label>
-  );
-}
 
 /** Pesquisa com 350 ms de pausa; devolve [] com menos de 2 letras. */
 function usePesquisa<T>(termo: string, pedir: (t: string) => Promise<{ success: true; data: T[] } | { success: false; error: string }>) {
@@ -81,7 +72,15 @@ const pedirClientes = async (t: string) => {
  * Criar ou editar uma coleção. Tudo se guarda de uma vez (os anúncios enviados substituem os
  * que lá estão). Os botões dizem o estado em que fica: rascunho, publicada ou arquivada.
  */
-export function ColecaoEditor({ colecao }: { colecao: ColecaoAdmin | null }) {
+export function ColecaoEditor({
+  colecao,
+  codigos = [],
+  erroCodigos,
+}: {
+  colecao: ColecaoAdmin | null;
+  codigos?: CupomData[];
+  erroCodigos?: string;
+}) {
   const router = useRouter();
   const [titulo, setTitulo] = useState(colecao?.titulo ?? "");
   const [slug, setSlug] = useState(colecao?.slug ?? "");
@@ -249,6 +248,8 @@ export function ColecaoEditor({ colecao }: { colecao: ColecaoAdmin | null }) {
           )}
         </Cartao>
       </div>
+
+      {colecao && <CodigosReferencia colecao={colecao} codigos={codigos} erro={erroCodigos} />}
 
       {colecao && colecao.publicacoes.length > 0 && (
         <Cartao titulo={`Publicações do dono na página (${colecao.publicacoes.length})`}>

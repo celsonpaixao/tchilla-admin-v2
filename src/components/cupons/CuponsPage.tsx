@@ -4,7 +4,9 @@ import { Plus, Pencil, Trash2, Tag, ToggleLeft, ToggleRight } from "lucide-react
 import { toast } from "sonner";
 import { format, parseISO, isPast } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import type { CupomData } from "@/types/cupom.types";
+import Link from "next/link";
+import { eCodigoReferencia, type CupomData } from "@/types/cupom.types";
+import { ROUTES } from "@/constants/routes";
 import { criarCupom, atualizarCupom, deletarCupom } from "@/actions/cupom.actions";
 import { GlobalModal, ConfirmModal } from "@/components/global/GlobalModal";
 import { GlobalInput } from "@/components/global/GlobalInput";
@@ -15,7 +17,7 @@ interface CuponsPageProps {
   initialCupons: CupomData[];
 }
 
-function toDateInputValue(iso: string) {
+function toDateInputValue(iso: string | null) {
   return iso ? iso.slice(0, 10) : "";
 }
 
@@ -115,13 +117,7 @@ export function CuponsPage({ initialCupons }: CuponsPageProps) {
 
   function handleToggleAtivo(c: CupomData) {
     startTransition(async () => {
-      const result = await atualizarCupom({
-        id: c.id,
-        nome: c.nome,
-        porcentagemDesconto: c.porcentagemDesconto,
-        validoAte: c.validoAte,
-        ativo: !c.ativo,
-      });
+      const result = await atualizarCupom({ id: c.id, ativo: !c.ativo });
       if (result.success) {
         setCupons((prev) =>
           prev.map((x) => (x.id === c.id ? { ...x, ativo: !c.ativo } : x))
@@ -134,7 +130,7 @@ export function CuponsPage({ initialCupons }: CuponsPageProps) {
   }
 
   const ativos   = cupons.filter((c) => c.ativo).length;
-  const expirados = cupons.filter((c) => isPast(parseISO(c.validoAte))).length;
+  const expirados = cupons.filter((c) => c.validoAte && isPast(parseISO(c.validoAte))).length;
 
   return (
     <PageShell
@@ -188,7 +184,8 @@ export function CuponsPage({ initialCupons }: CuponsPageProps) {
           </div>
         ) : (
           cupons.map((c) => {
-            const expired = isPast(parseISO(c.validoAte));
+            const expired = !!c.validoAte && isPast(parseISO(c.validoAte));
+            const referencia = eCodigoReferencia(c);
             return (
               <div
                 key={c.id}
@@ -215,6 +212,15 @@ export function CuponsPage({ initialCupons }: CuponsPageProps) {
                   >
                     {c.nome}
                   </span>
+                  {referencia && (
+                    <span
+                      className="text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap truncate"
+                      style={{ background: "var(--blue-50)", color: "var(--blue-700)" }}
+                      title={c.colecaoTitulo ? `Código de referência da coleção ${c.colecaoTitulo}` : "Código de referência"}
+                    >
+                      Referência{c.colecaoTitulo ? ` · ${c.colecaoTitulo}` : ""}
+                    </span>
+                  )}
                 </div>
 
                 {/* Desconto */}
@@ -223,7 +229,7 @@ export function CuponsPage({ initialCupons }: CuponsPageProps) {
                     className="text-sm font-bold px-2 py-0.5 rounded-lg"
                     style={{ background: "var(--blue-50)", color: "var(--blue-700)" }}
                   >
-                    {c.porcentagemDesconto}%
+                    {referencia ? "Sem desconto" : `${c.porcentagemDesconto}%`}
                   </span>
                 </div>
 
@@ -233,7 +239,7 @@ export function CuponsPage({ initialCupons }: CuponsPageProps) {
                     className="text-sm"
                     style={{ color: expired ? "var(--danger-fg)" : "var(--text)" }}
                   >
-                    {format(parseISO(c.validoAte), "dd MMM yyyy", { locale: ptBR })}
+                    {c.validoAte ? format(parseISO(c.validoAte), "dd MMM yyyy", { locale: ptBR }) : "Sem validade"}
                   </p>
                   {expired && (
                     <p className="text-xs" style={{ color: "var(--danger-fg)" }}>Expirado</p>
@@ -262,14 +268,26 @@ export function CuponsPage({ initialCupons }: CuponsPageProps) {
 
                 {/* Ações */}
                 <div className="flex items-center justify-end gap-1">
-                  <button
-                    onClick={() => openEdit(c)}
-                    className="w-8 h-8 flex items-center justify-center rounded-lg cursor-pointer"
-                    style={{ color: "var(--text-3)" }}
-                    aria-label="Editar"
-                  >
-                    <Pencil size={13} />
-                  </button>
+                  {referencia && c.colecaoId != null ? (
+                    <Link
+                      href={ROUTES.GESTAO.COLECAO(c.colecaoId)}
+                      className="w-8 h-8 flex items-center justify-center rounded-lg"
+                      style={{ color: "var(--text-3)" }}
+                      aria-label="Editar na coleção"
+                      title="Os códigos de referência editam-se na página da coleção"
+                    >
+                      <Pencil size={13} />
+                    </Link>
+                  ) : (
+                    <button
+                      onClick={() => openEdit(c)}
+                      className="w-8 h-8 flex items-center justify-center rounded-lg cursor-pointer"
+                      style={{ color: "var(--text-3)" }}
+                      aria-label="Editar"
+                    >
+                      <Pencil size={13} />
+                    </button>
+                  )}
                   <button
                     onClick={() => setDeleteTarget(c)}
                     className="w-8 h-8 flex items-center justify-center rounded-lg cursor-pointer"
